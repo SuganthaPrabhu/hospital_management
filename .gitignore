@@ -1,0 +1,30 @@
+# Node / general
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+
+# Build outputs
+dist/
+build/
+
+# Env and secrets
+.env
+*.env.local
+backend/.env
+frontend/.env
+
+# Logs
+logs/
+*.log
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Coverage / tests
+coverage/
+
