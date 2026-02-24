@@ -13,17 +13,19 @@ import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { AdminDoctorsPage } from "./features/admin/AdminDoctorsPage";
 import { AdminQueuePage } from "./features/admin/AdminQueuePage";
 import { TokenDisplayScreen } from "./features/queue/TokenDisplayScreen";
+import { LandingPage } from "./features/landing/LandingPage";
 
 function App() {
   const { user, isAuthenticated, login, logout } = useAuth();
 
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage onLogin={login} />} />
       <Route path="/register" element={<RegisterPage onLogin={login} />} />
 
       <Route
-        path="/"
+        path="/dashboard"
         element={
           <RequireAuth
             isAuthenticated={isAuthenticated}
@@ -136,7 +138,21 @@ function App() {
         }
       />
 
-      <Route path="*" element={<Navigate to={isAuthenticated ? (user?.role === "admin" ? "/admin/dashboard" : "/") : "/login"} replace />} />
+      <Route
+        path="*"
+        element={
+          <Navigate
+            to={
+              isAuthenticated
+                ? user?.role === "admin"
+                  ? "/admin/dashboard"
+                  : "/dashboard"
+                : "/"
+            }
+            replace
+          />
+        }
+      />
     </Routes>
   );
 }

@@ -74,68 +74,117 @@ export function BookingWizard() {
 
   if (created) {
     return (
-      <div className="rounded-lg bg-white p-6 shadow">
-        <h2 className="mb-4 text-xl font-semibold text-green-700">Appointment Booked</h2>
-        <p className="text-slate-600">Your queue number is <strong>{created.queue_number}</strong>.</p>
-        <p className="mt-2 text-sm text-slate-500">You can check live queue status from My Appointments.</p>
+      <div className="app-card">
+        <h2 className="mb-1 font-display text-xl text-emerald-300">
+          Appointment booked
+        </h2>
+        <p className="text-sm text-slate-300">
+          Your queue number is{" "}
+          <span className="font-semibold text-emerald-300">
+            {created.queue_number}
+          </span>
+          .
+        </p>
+        <p className="mt-2 text-xs text-slate-400">
+          Track this visit in{" "}
+          <span className="font-medium text-sky-300">My appointments</span> and
+          see live queue updates on the queue status screen.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg bg-white p-6 shadow">
-      <h1 className="mb-6 text-xl font-semibold">Book Appointment</h1>
+    <div className="app-card space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-xl">Book appointment</h1>
+          <p className="mt-1 text-xs text-slate-400">
+            Choose your hospital, doctor and slot. We&apos;ll assign a smart
+            queue number automatically.
+          </p>
+        </div>
+        <div className="flex gap-2 text-[11px] text-slate-400">
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs ${
+                step === n
+                  ? "border-sky-400 bg-sky-500/20 text-sky-200"
+                  : "border-slate-700 bg-slate-900/70 text-slate-400"
+              }`}
+            >
+              {n}
+            </div>
+          ))}
+        </div>
+      </div>
 
       {step === 1 && (
         <div className="space-y-4">
-          <h2 className="font-medium">Select Hospital</h2>
+          <p className="text-xs font-medium text-slate-300">
+            Step 1 • Select hospital
+          </p>
           <select
             value={hospitalId}
             onChange={(e) => setHospitalId(e.target.value)}
-            className="w-full rounded border border-slate-300 px-3 py-2"
+            className="input-field max-w-md"
           >
             <option value="">-- Select --</option>
             {(hospitals as Hospital[]).map((h) => (
-              <option key={h.id} value={h.id}>{h.name} {h.location ? `(${h.location})` : ""}</option>
+              <option key={h.id} value={h.id}>
+                {h.name} {h.location ? `(${h.location})` : ""}
+              </option>
             ))}
           </select>
           <button
             type="button"
             onClick={() => hospitalId && setStep(2)}
-            className="rounded bg-sky-600 px-4 py-2 text-white hover:bg-sky-700"
+            className="btn-primary px-6 py-2 text-xs"
           >
-            Next
+            Next: choose doctor
           </button>
         </div>
       )}
 
       {step === 2 && (
         <div className="space-y-4">
-          <h2 className="font-medium">Select Doctor</h2>
+          <p className="text-xs font-medium text-slate-300">
+            Step 2 • Select doctor
+          </p>
           <select
             value={doctorId}
             onChange={(e) => setDoctorId(e.target.value)}
-            className="w-full rounded border border-slate-300 px-3 py-2"
+            className="input-field max-w-md"
           >
             <option value="">-- Select --</option>
             {(doctors as Doctor[]).map((d) => (
-              <option key={d.id} value={d.id}>{d.name} - {d.specialization}</option>
+              <option key={d.id} value={d.id}>
+                {d.name} - {d.specialization}
+              </option>
             ))}
           </select>
+          {selectedDoctor && (
+            <p className="text-xs text-slate-400">
+              You selected{" "}
+              <span className="text-slate-100">{selectedDoctor.name}</span> •{" "}
+              {selectedDoctor.department}
+            </p>
+          )}
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="rounded border border-slate-300 px-4 py-2"
+              className="btn-ghost px-4 py-2 text-xs"
             >
               Back
             </button>
             <button
               type="button"
               onClick={() => doctorId && setStep(3)}
-              className="rounded bg-sky-600 px-4 py-2 text-white hover:bg-sky-700"
+              className="btn-primary px-6 py-2 text-xs"
             >
-              Next
+              Next: pick slot
             </button>
           </div>
         </div>
@@ -143,47 +192,71 @@ export function BookingWizard() {
 
       {step === 3 && (
         <div className="space-y-4">
-          <h2 className="font-medium">Select Date & Time</h2>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            min={new Date().toISOString().slice(0, 10)}
-            className="rounded border border-slate-300 px-3 py-2"
-          />
-          <div>
-            <label className="block text-sm text-slate-600">Time slot</label>
-            <select
-              value={timeSlot}
-              onChange={(e) => setTimeSlot(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
-            >
-              <option value="">-- Select --</option>
-              {timeSlots.map((t) => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </select>
-            {date && daySchedules.length === 0 && (
-              <p className="mt-1 text-sm text-amber-600">No schedule for {WEEKDAYS[weekday]}.</p>
-            )}
+          <p className="text-xs font-medium text-slate-300">
+            Step 3 • Date, time & priority
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label className="block text-xs text-slate-400">Date</label>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                min={new Date().toISOString().slice(0, 10)}
+                className="input-field"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="block text-xs text-slate-400">Time slot</label>
+              <select
+                value={timeSlot}
+                onChange={(e) => setTimeSlot(e.target.value)}
+                className="input-field"
+              >
+                <option value="">-- Select --</option>
+                {timeSlots.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              {date && daySchedules.length === 0 && (
+                <p className="mt-1 text-[11px] text-amber-300">
+                  No schedule for {WEEKDAYS[weekday]}.
+                </p>
+              )}
+            </div>
           </div>
-          <div>
-            <label className="block text-sm text-slate-600">Priority</label>
+
+          <div className="space-y-2">
+            <label className="block text-xs text-slate-400">Priority</label>
             <select
               value={priority}
-              onChange={(e) => setPriority(e.target.value as "normal" | "emergency")}
-              className="mt-1 rounded border border-slate-300 px-3 py-2"
+              onChange={(e) =>
+                setPriority(e.target.value as "normal" | "emergency")
+              }
+              className="input-field max-w-xs"
             >
               <option value="normal">Normal</option>
               <option value="emergency">Emergency</option>
             </select>
+            <p className="text-[11px] text-slate-500">
+              Emergency patients are placed ahead of normal queue while still
+              respecting FIFO within each priority level.
+            </p>
           </div>
-          {submitError && <p className="text-sm text-red-600">{submitError}</p>}
+
+          {submitError && (
+            <p className="rounded-md border border-red-500/40 bg-red-500/5 px-3 py-2 text-xs text-red-300">
+              {submitError}
+            </p>
+          )}
+
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="rounded border border-slate-300 px-4 py-2"
+              className="btn-ghost px-4 py-2 text-xs"
             >
               Back
             </button>
@@ -191,9 +264,9 @@ export function BookingWizard() {
               type="button"
               onClick={handleBook}
               disabled={!date || !timeSlot}
-              className="rounded bg-sky-600 px-4 py-2 text-white hover:bg-sky-700 disabled:opacity-50"
+              className="btn-primary px-6 py-2 text-xs disabled:opacity-60"
             >
-              Confirm Booking
+              Confirm booking
             </button>
           </div>
         </div>

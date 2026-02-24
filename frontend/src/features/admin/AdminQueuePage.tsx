@@ -29,14 +29,18 @@ export function AdminQueuePage() {
   });
 
   return (
-    <div className="rounded-lg bg-white p-6 shadow">
-      <h1 className="mb-4 text-xl font-semibold">Manage Queue</h1>
+    <div className="app-card">
+      <h1 className="mb-1 font-display text-xl">Live queue control</h1>
+      <p className="mb-4 text-xs text-slate-400">
+        Start and complete consultations to drive the live token display and
+        queue estimates.
+      </p>
       <div className="mb-4">
-        <label className="block text-sm text-slate-600">Doctor</label>
+        <label className="block text-xs text-slate-400">Doctor</label>
         <select
           value={doctorId}
           onChange={(e) => setDoctorId(e.target.value)}
-          className="mt-1 rounded border border-slate-300 px-3 py-2"
+          className="mt-1 input-field max-w-xs"
         >
           <option value="">-- Select doctor --</option>
           {doctors.map((d) => (
@@ -47,29 +51,44 @@ export function AdminQueuePage() {
 
       {doctorId && (
         <>
-          <h2 className="mb-2 font-medium">Today&apos;s appointments</h2>
+          <h2 className="mb-2 text-sm font-medium text-slate-200">
+            Today&apos;s appointments
+          </h2>
           {isLoading ? (
-            <p className="text-slate-600">Loading…</p>
+            <p className="text-slate-400">Loading…</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="overflow-x-auto rounded-xl border border-slate-800/60 bg-slate-950/60">
+              <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b text-left">
-                    <th className="p-2">Queue #</th>
+                  <tr className="border-b border-slate-800 bg-slate-950/80 text-left text-[11px] uppercase tracking-wide text-slate-500">
+                    <th className="p-2">Queue</th>
                     <th className="p-2">Time</th>
                     <th className="p-2">Status</th>
                     <th className="p-2">Priority</th>
-                    <th className="p-2">Actions</th>
+                    <th className="p-2 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {appointments.map((a) => (
-                    <tr key={a.id} className="border-b">
-                      <td className="p-2 font-medium">{a.queue_number}</td>
-                      <td className="p-2">{a.time_slot}</td>
-                      <td className="p-2 capitalize">{a.status.replace("_", " ")}</td>
-                      <td className="p-2">{a.priority}</td>
-                      <td className="p-2">
+                    <tr
+                      key={a.id}
+                      className={`border-b border-slate-800 ${
+                        a.status === "in_consultation"
+                          ? "bg-sky-950/60 row-pulse"
+                          : a.status === "waiting"
+                          ? "bg-slate-900/40"
+                          : "bg-slate-900/20"
+                      }`}
+                    >
+                      <td className="p-2 font-medium text-slate-50">
+                        {a.queue_number}
+                      </td>
+                      <td className="p-2 text-slate-200">{a.time_slot}</td>
+                      <td className="p-2 capitalize text-slate-200">
+                        {a.status.replace("_", " ")}
+                      </td>
+                      <td className="p-2 text-slate-200">{a.priority}</td>
+                      <td className="p-2 text-right">
                         {a.status === "waiting" && (
                           <button
                             type="button"
@@ -79,7 +98,7 @@ export function AdminQueuePage() {
                                 status: "in_consultation",
                               })
                             }
-                            className="mr-2 text-sky-600 hover:underline"
+                            className="mr-2 text-xs text-sky-300 hover:text-sky-200"
                           >
                             Start
                           </button>
@@ -93,7 +112,7 @@ export function AdminQueuePage() {
                                 status: "completed",
                               })
                             }
-                            className="text-green-600 hover:underline"
+                            className="text-xs text-emerald-300 hover:text-emerald-200"
                           >
                             Complete
                           </button>

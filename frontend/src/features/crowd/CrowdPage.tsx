@@ -34,17 +34,27 @@ export function CrowdPage() {
   const display = liveCrowd ?? crowd;
   const level = display?.level ?? "Low";
   const levelColor =
-    level === "Low" ? "bg-green-500" : level === "Medium" ? "bg-amber-500" : "bg-red-500";
+    level === "Low"
+      ? "bg-emerald-500"
+      : level === "Medium"
+      ? "bg-amber-500"
+      : "bg-red-500";
 
   return (
-    <div className="rounded-lg bg-white p-6 shadow">
-      <h1 className="mb-4 text-xl font-semibold">Hospital Crowd</h1>
+    <div className="app-card">
+      <div className="mb-3 flex items-center justify-between text-xs text-slate-400">
+        <div className="flex items-center gap-2">
+          {connected && <span className="live-dot" />}
+          <span>{connected ? "Live crowd feed" : "Snapshot"}</span>
+        </div>
+      </div>
+      <h1 className="mb-4 font-display text-xl">Hospital crowd</h1>
       <div className="mb-4">
-        <label className="block text-sm text-slate-600">Select hospital</label>
+        <label className="block text-xs text-slate-400">Select hospital</label>
         <select
           value={hospitalId}
           onChange={(e) => setHospitalId(e.target.value)}
-          className="mt-1 rounded border border-slate-300 px-3 py-2"
+          className="mt-1 input-field max-w-xs"
         >
           <option value="">-- Select --</option>
           {hospitals.map((h) => (
@@ -55,25 +65,36 @@ export function CrowdPage() {
 
       {display && (
         <>
-          {connected && (
-            <span className="mb-2 inline-block rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">
-              Live
-            </span>
-          )}
           <div className="mb-4 flex items-center gap-4">
-            <div className={`h-12 w-12 rounded-full ${levelColor}`} title={level} />
+            <div
+              className={`row-pulse flex h-12 w-12 items-center justify-center rounded-full ${levelColor}`}
+              title={level}
+            >
+              <span className="text-xs font-semibold text-slate-900">
+                {level[0]}
+              </span>
+            </div>
             <div>
-              <p className="font-medium">Level: {level}</p>
-              <p className="text-sm text-slate-600">Total inside: {display.totalInside}</p>
+              <p className="text-sm font-medium text-slate-50">
+                Level: {level}
+              </p>
+              <p className="text-xs text-slate-400">
+                Total inside: {display.totalInside}
+              </p>
             </div>
           </div>
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-700">By department</p>
-            <ul className="space-y-1">
+            <p className="mb-2 text-xs font-medium text-slate-400">
+              By department
+            </p>
+            <ul className="space-y-1 text-xs">
               {Object.entries(display.perDepartment || {}).map(([dept, count]) => (
-                <li key={dept} className="flex justify-between rounded bg-slate-50 px-3 py-2">
-                  <span>{dept}</span>
-                  <span className="font-medium">{count}</span>
+                <li
+                  key={dept}
+                  className="flex justify-between rounded-lg bg-slate-900/70 px-3 py-2"
+                >
+                  <span className="text-slate-200">{dept}</span>
+                  <span className="font-medium text-slate-50">{count}</span>
                 </li>
               ))}
               {Object.keys(display.perDepartment || {}).length === 0 && (
@@ -89,7 +110,7 @@ export function CrowdPage() {
         <button
           type="button"
           onClick={() => refetch()}
-          className="mt-4 rounded border border-slate-300 px-3 py-1.5 text-sm"
+          className="mt-4 text-xs text-slate-400 underline-offset-2 hover:text-sky-300 hover:underline"
         >
           Refresh
         </button>

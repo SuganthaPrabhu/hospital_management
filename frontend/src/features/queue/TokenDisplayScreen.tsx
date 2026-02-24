@@ -13,7 +13,7 @@ export function TokenDisplayScreen() {
   const { doctorId } = useParams<{ doctorId: string }>();
   const date = new Date().toISOString().slice(0, 10);
   const { token } = useAuth();
-  const { socket, joinDoctorRoom } = useSocket(token);
+  const { socket, connected, joinDoctorRoom } = useSocket(token);
   const [queue, setQueue] = useState<QueueStatusType | null>(null);
 
   useEffect(() => {
@@ -30,13 +30,25 @@ export function TokenDisplayScreen() {
   }, [doctorId, socket, joinDoctorRoom]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-900 text-white">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-animated text-white">
+      <div className="absolute left-6 top-6 flex items-center gap-2 text-xs text-slate-400">
+        {connected && <span className="live-dot" />}
+        <span>Live token display</span>
+      </div>
       <p className="mb-2 text-lg text-slate-400">Current token</p>
-      <p className="text-8xl font-bold text-sky-400">
-        {queue?.currentToken ?? "–"}
+      <p
+        key={queue?.currentToken ?? "none"}
+        className="counter-pop text-8xl font-bold text-sky-400 drop-shadow-[0_0_35px_rgba(56,189,248,0.7)]"
+      >
+        {queue?.currentToken ?? "—"}
       </p>
-      <p className="mt-8 text-slate-400">Next</p>
-      <p className="text-5xl font-semibold">{queue?.nextToken ?? "–"}</p>
+      <p className="mt-10 text-slate-400">Next</p>
+      <p
+        key={queue?.nextToken ?? "none"}
+        className="counter-pop text-5xl font-semibold text-slate-50"
+      >
+        {queue?.nextToken ?? "—"}
+      </p>
     </div>
   );
 }
